@@ -1,26 +1,61 @@
 package com.chatbot.financeiro.chat;
 
-import java.util.List;
-import java.util.UUID;
-
-import org.springframework.stereotype.Service;
-
+import com.chatbot.financeiro.categoria.CategoriaService;
+import com.chatbot.financeiro.lancamento.LancamentoService;
 import com.chatbot.financeiro.user.User;
 import com.chatbot.financeiro.user.UserService;
+import jakarta.annotation.PostConstruct;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.UUID;
 
 @Service 
 public class ChatService {
     
     private final MensagemChatRepository mensagemChatRepository;
     private final UserService userService;
+    private final LancamentoService lancamentoService;
+    private final CategoriaService categoriaService;
+    private final ChatClient chatClient;
 
-    public ChatService(MensagemChatRepository mensagemChatRepository, UserService userService) {
+    @Value("classpath:manual-sistema.md")
+    private Resource manualResource;
+
+    private String conteudoManual = "";
+
+    public ChatService(
+            MensagemChatRepository mensagemChatRepository,
+            UserService userService,
+            LancamentoService lancamentoService,
+            CategoriaService categoriaService,
+            ChatClient.Builder chatClientBuilder
+    ) {
         this.mensagemChatRepository = mensagemChatRepository;
         this.userService = userService;
+        this.lancamentoService = lancamentoService;
+        this.categoriaService = categoriaService;
+        this.chatClient = chatClientBuilder.build();
     }
 
-    public MensagemChat enviarMensagem(Integer userId, String sessaoId, String conteudo) {
-        User user = userService.buscarPorId(userId);
+    @PostConstruct
+    void carregarManual() {
+        try {
+            if (manualResource != null && manualResource.exists()) {
+                this.conteudoManual = manualResource.getContentAsString(StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            this.conteudoManual = "Manual indisponível no momento.";
+        }
+    }
+
+    public MensagemChatResponse enviarMensagem(Integer userId, String sessaoId, String conteudo) {
+        User user = userService.buscarEntidadePorId(userId);
 
         if (conteudo == null || conteudo.isBlank()) {
             throw new IllegalArgumentException("O conteúdo da mensagem não pode estar vazio.");
@@ -30,7 +65,6 @@ public class ChatService {
                 ? UUID.randomUUID().toString()
                 : sessaoId;
 
-        // 1. Salva mensagem do usuário
         MensagemChat msgUsuario = new MensagemChat();
         msgUsuario.setUser(user);
         msgUsuario.setSessaoId(sessaoFinal);
@@ -39,28 +73,68 @@ public class ChatService {
         msgUsuario.setFonteResposta(FonteResposta.NENHUMA);
         mensagemChatRepository.save(msgUsuario);
 
-        // 2. Gera resposta inicial (será substituída/enriquecida com Spring AI + RAG + Tools)
-        String respostaTexto = "Recebi sua mensagem: \"" + conteudo.trim()
-                + "\". A base de dados e o histórico já estão ativos; em breve conecto o motor de IA com o manual e seus dados financeiros.";
+        FinanceiroTools toolsDoUsuario = new FinanceiroTools(userId, lancamentoService, categoriaService);
 
-        // 3. Salva resposta do bot
+        String systemPrompt = """
+                Você é o assistente financeiro inteligente do sistema PF/PJ.
+                Responda sempre em português de forma clara, objetiva e útil.
+                Regras importantes:
+                1. Quando a pergunta envolver valores, saldo, receitas, despesas, lançamentos ou categorias do usuário, USE as ferramentas disponíveis (elas já estão restritas ao usuário atual).
+                2. Quando a pergunta envolver regras, funcionamento ou políticas do sistema, baseie-se no MANUAL DO SISTEMA abaixo.
+                3. Nunca invente dados financeiros do usuário nem mencione outros usuários.
+                4. Ao final da resposta, inclua em uma nova linha exatamente uma tag nesse formato:
+                   [FONTE: DADOS] ou [FONTE: MANUAL] ou [FONTE: MISTO] ou [FONTE: REGRA]
+
+                MANUAL DO SISTEMA:
+                %s
+                """.formatted(conteudoManual);
+
+        String respostaBruta = chatClient.prompt()
+                .system(systemPrompt)
+                .user(conteudo.trim())
+                .tools(toolsDoUsuario)
+                .call()
+                .content();
+
+        FonteResposta fonte = extrairFonte(respostaBruta != null ? respostaBruta : "");
+        String respostaLimpa = limparTagFonte(respostaBruta != null ? respostaBruta : "Não foi possível gerar resposta.");
+
         MensagemChat msgBot = new MensagemChat();
         msgBot.setUser(user);
         msgBot.setSessaoId(sessaoFinal);
         msgBot.setRemetente(RemetenteMensagem.BOT);
-        msgBot.setConteudo(respostaTexto);
-        msgBot.setFonteResposta(FonteResposta.REGRA);
+        msgBot.setConteudo(respostaLimpa);
+        msgBot.setFonteResposta(fonte);
 
-        return mensagemChatRepository.save(msgBot);
+        return MensagemChatResponse.fromEntity(mensagemChatRepository.save(msgBot));
     }
 
-    public List<MensagemChat> buscarHistoricoSessao(Integer userId, String sessaoId) {
-        userService.buscarPorId(userId);
-        return mensagemChatRepository.findByUserIdAndSessaoIdOrderByCriadoEmAsc(userId, sessaoId);
+    private FonteResposta extrairFonte(String texto) {
+        String upper = texto.toUpperCase();
+        if (upper.contains("[FONTE: MISTO]")) return FonteResposta.MISTO;
+        if (upper.contains("[FONTE: DADOS]")) return FonteResposta.DADOS;
+        if (upper.contains("[FONTE: MANUAL]")) return FonteResposta.MANUAL;
+        if (upper.contains("[FONTE: REGRA]")) return FonteResposta.REGRA;
+        return FonteResposta.REGRA;
     }
 
-    public List<MensagemChat> listarPorUsuario(Integer userId) {
-        userService.buscarPorId(userId);
-        return mensagemChatRepository.findByUserIdOrderByCriadoEmDesc(userId);
+    private String limparTagFonte(String texto) {
+        return texto.replaceAll("(?i)\\[FONTE:\\s*(DADOS|MANUAL|MISTO|REGRA)\\]", "").trim();
+    }
+
+    public List<MensagemChatResponse> buscarHistoricoSessao(Integer userId, String sessaoId) {
+        userService.buscarEntidadePorId(userId);
+        return mensagemChatRepository.findByUserIdAndSessaoIdOrderByCriadoEmAsc(userId, sessaoId)
+                .stream()
+                .map(MensagemChatResponse::fromEntity)
+                .toList();
+    }
+
+    public List<MensagemChatResponse> listarPorUsuario(Integer userId) {
+        userService.buscarEntidadePorId(userId);
+        return mensagemChatRepository.findByUserIdOrderByCriadoEmDesc(userId)
+                .stream()
+                .map(MensagemChatResponse::fromEntity)
+                .toList();
     }
 }
