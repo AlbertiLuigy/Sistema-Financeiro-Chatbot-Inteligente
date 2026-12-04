@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.chatbot.financeiro.exception.RecursoNaoEncontradoException;
+
 @Service 
 public class UserService {
     
@@ -55,7 +57,7 @@ public class UserService {
 
     public User buscarEntidadePorId(Integer id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Utilizador não encontrado com ID: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Utilizador não encontrado com ID: " + id));
     }
 
     public UserResponse buscarPorId(Integer id) {

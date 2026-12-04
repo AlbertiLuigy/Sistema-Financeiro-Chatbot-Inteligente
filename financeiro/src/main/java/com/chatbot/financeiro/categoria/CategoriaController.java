@@ -24,11 +24,7 @@ public class CategoriaController {
 
     @PostMapping
     public ResponseEntity<?> criar(@PathVariable Integer userId, @RequestBody CategoriaRequest request) {
-        try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(categoriaService.criar(userId, request));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(categoriaService.criar(userId, request));
     }
 
     @GetMapping
@@ -36,20 +32,12 @@ public class CategoriaController {
             @PathVariable Integer userId,
             @RequestParam(required = false) TipoCategoria tipo
     ) {
-        try {
-            return ResponseEntity.ok(categoriaService.listarPorUsuario(userId, tipo));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        return ResponseEntity.ok(categoriaService.listarPorUsuario(userId, tipo));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<?> buscarPorId(@PathVariable Integer userId, @PathVariable Integer id) {
-        try {
-            return ResponseEntity.ok(categoriaService.buscarPorId(userId, id));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        return ResponseEntity.ok(categoriaService.buscarPorId(userId, id));
     }
 
     @PutMapping("/{id}")
@@ -58,21 +46,13 @@ public class CategoriaController {
             @PathVariable Integer id,
             @RequestBody CategoriaRequest request
     ) {
-        try {
-            return ResponseEntity.ok(categoriaService.atualizar(userId, id, request));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(categoriaService.atualizar(userId, id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> excluir(@PathVariable Integer userId, @PathVariable Integer id) {
-        try {
-            categoriaService.excluir(userId, id);
-            return ResponseEntity.noContent().build();
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        categoriaService.excluir(userId, id);
+        return ResponseEntity.noContent().build();
     }
     
 }

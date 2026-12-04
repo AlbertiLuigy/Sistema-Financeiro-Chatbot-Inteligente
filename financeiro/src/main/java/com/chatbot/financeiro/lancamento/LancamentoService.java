@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import com.chatbot.financeiro.categoria.Categoria;
 import com.chatbot.financeiro.categoria.CategoriaService;
+import com.chatbot.financeiro.exception.AcessoNegadoException;
+import com.chatbot.financeiro.exception.RecursoNaoEncontradoException;
 import com.chatbot.financeiro.user.User;
 import com.chatbot.financeiro.user.UserService;
 
@@ -96,10 +98,10 @@ public class LancamentoService {
 
     public Lancamento buscarEntidadePorIdEUsuario(Integer id, Integer userId) {
         Lancamento lancamento = lancamentoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Lançamento não encontrado com ID: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Lançamento não encontrado com ID: " + id));
 
         if (!lancamento.getUser().getId().equals(userId)) {
-            throw new IllegalArgumentException("Acesso negado: este lançamento não pertence ao usuário informado.");
+            throw new AcessoNegadoException("Acesso negado: este lançamento não pertence ao usuário informado.");
         }
         return lancamento;
     }

@@ -28,12 +28,8 @@ public class ChatController {
             @PathVariable Integer userId,
             @RequestBody ChatRequest request
     ) {
-        try {
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(chatService.enviarMensagem(userId, request.sessaoId(), request.conteudo()));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(chatService.enviarMensagem(userId, request.sessaoId(), request.conteudo()));
     }
 
     @GetMapping("/sessao/{sessaoId}")
@@ -41,19 +37,11 @@ public class ChatController {
             @PathVariable Integer userId,
             @PathVariable String sessaoId
     ) {
-        try {
-            return ResponseEntity.ok(chatService.buscarHistoricoSessao(userId, sessaoId));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        return ResponseEntity.ok(chatService.buscarHistoricoSessao(userId, sessaoId));
     }
 
     @GetMapping
     public ResponseEntity<?> listarPorUsuario(@PathVariable Integer userId) {
-        try {
-            return ResponseEntity.ok(chatService.listarPorUsuario(userId));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        return ResponseEntity.ok(chatService.listarPorUsuario(userId));
     }
 }

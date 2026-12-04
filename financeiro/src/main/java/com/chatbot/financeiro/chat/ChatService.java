@@ -1,6 +1,7 @@
 package com.chatbot.financeiro.chat;
 
 import com.chatbot.financeiro.categoria.CategoriaService;
+import com.chatbot.financeiro.exception.ErroIAException;
 import com.chatbot.financeiro.lancamento.LancamentoService;
 import com.chatbot.financeiro.user.User;
 import com.chatbot.financeiro.user.UserService;
@@ -89,12 +90,17 @@ public class ChatService {
                 %s
                 """.formatted(conteudoManual);
 
-        String respostaBruta = chatClient.prompt()
-                .system(systemPrompt)
-                .user(conteudo.trim())
-                .tools(toolsDoUsuario)
-                .call()
-                .content();
+        String respostaBruta;
+        try {
+            respostaBruta = chatClient.prompt()
+                    .system(systemPrompt)
+                    .user(conteudo.trim())
+                    .tools(toolsDoUsuario)
+                    .call()
+                    .content();
+        } catch (RuntimeException e) {
+            throw ErroIAException.traduzir(e);
+        }
 
         FonteResposta fonte = extrairFonte(respostaBruta != null ? respostaBruta : "");
         String respostaLimpa = limparTagFonte(respostaBruta != null ? respostaBruta : "Não foi possível gerar resposta.");

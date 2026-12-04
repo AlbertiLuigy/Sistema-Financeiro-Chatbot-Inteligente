@@ -24,12 +24,8 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<?> cadastrar(@RequestBody UserCreateRequest request) {
-        try {
-            UserResponse salvo = userService.cadastrar(request);
-            return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        UserResponse salvo = userService.cadastrar(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
     }
 
     @GetMapping
@@ -39,20 +35,12 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> buscarPorId(@PathVariable Integer id) {
-        try {
-            return ResponseEntity.ok(userService.buscarPorId(id));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        return ResponseEntity.ok(userService.buscarPorId(id));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> desativar(@PathVariable Integer id) {
-        try {
-            userService.desativar(id);
-            return ResponseEntity.noContent().build();
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        userService.desativar(id);
+        return ResponseEntity.noContent().build();
     }
 }

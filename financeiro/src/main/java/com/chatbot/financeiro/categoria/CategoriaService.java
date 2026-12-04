@@ -5,6 +5,9 @@ import com.chatbot.financeiro.user.UserService;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
+import com.chatbot.financeiro.exception.AcessoNegadoException;
+import com.chatbot.financeiro.exception.RecursoNaoEncontradoException;
+
 @Service 
 public class CategoriaService {
 
@@ -46,10 +49,10 @@ public class CategoriaService {
 
     public Categoria buscarEntidadePorIdEUsuario(Integer id, Integer userId) {
         Categoria categoria = categoriaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada com ID: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria não encontrada com ID: " + id));
 
         if (!categoria.getUser().getId().equals(userId)) {
-            throw new IllegalArgumentException("Acesso negado: esta categoria não pertence ao usuário informado.");
+            throw new AcessoNegadoException("Acesso negado: esta categoria não pertence ao usuário informado.");
         }
         return categoria;
     }

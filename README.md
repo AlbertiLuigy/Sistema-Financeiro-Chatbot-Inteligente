@@ -51,24 +51,27 @@ O modelo relacional conta com quatro tabelas principais[cite: 3]:
 
 ### 2. Backend (Java + Spring Boot)
 * [x] Estruturar a base conceitual da arquitetura em camadas e o fluxo de decisão do chatbot.
-* [ ] Inicializar o projeto Spring Boot com as dependências necessárias (Web, Data JPA, Security, Driver MySQL, Spring AI etc.).
-* [ ] Configurar conexão com o MySQL e variáveis de ambiente (`application.properties` / `application.yml`).
-* [ ] Implementar entidades JPA, DTOs, repositories, services e controllers.
+* [x] Inicializar o projeto Spring Boot com as dependências necessárias (Web MVC, Data JPA, Validation, Driver MySQL, Spring AI Google GenAI).
+* [x] Configurar conexão com o MySQL e variáveis de ambiente (`application.properties`).
+* [x] Implementar entidades JPA, DTOs, repositories, services e controllers.
+* [x] Implementar tratamento de erros centralizado (`@RestControllerAdvice`) com mensagem amigável, código identificador e detalhe técnico para cada erro.
 * [ ] Implementar autenticação e autorização (protegendo rotas e garantindo isolamento dos dados por usuário).
 
 ### 3. Módulo Financeiro (PF / PJ)
-* [ ] Implementar cadastro, atualização, consulta e desativação/exclusão de usuários PF e PJ[cite: 2, 3].
-* [ ] Implementar CRUD de categorias de receitas e despesas[cite: 3, 4].
-* [ ] Implementar CRUD de lançamentos financeiros (valores com precisão decimal, vencimento, pagamento, status e recorrência)[cite: 2, 3].
-* [ ] Implementar endpoints/serviços para o **Dashboard** (estatísticas mensais e anuais de ganhos/arrecadado vs. gastos/perdido) e **Fluxo de Caixa** (entradas, saídas diárias e previsão de saldo)[cite: 1, 2].
+* [x] Implementar cadastro, consulta e desativação de usuários PF e PJ[cite: 2, 3].
+* [ ] Implementar atualização (edição) dos dados de usuários PF e PJ.
+* [x] Implementar CRUD de categorias de receitas e despesas[cite: 3, 4] *(ajuste de rota `{userId}` pendente — ver Próximos Passos)*.
+* [x] Implementar CRUD de lançamentos financeiros (valores com precisão decimal, vencimento, pagamento, status e recorrência)[cite: 2, 3] *(ajuste de rota `{userId}` pendente — ver Próximos Passos)*.
+* [x] Implementar o serviço/endpoint de **Resumo do período** (`totalReceitas`, `totalDespesas`, `pendenteDespesas` e `saldoPrevisto`), ignorando lançamentos cancelados[cite: 1, 2].
+* [ ] Implementar endpoints de **Dashboard** (estatísticas mensais e anuais de ganhos/arrecadado vs. gastos/perdido) e **Fluxo de Caixa** (entradas, saídas diárias e previsão de saldo)[cite: 1, 2].
 
 ### 4. Módulo do Chatbot (Regras + Manual + Dados do Usuário)
 * [x] Desenhar o fluxo de decisão e separação entre dúvidas do sistema e dados financeiros.
-* [ ] Escolher e configurar o provedor de IA (API gratuita ou modelo local compatível com o projeto).
-* [ ] Preparar os documentos pré-estabelecidos do manual do sistema e configurar o carregamento/consulta da base de conhecimento.
-* [ ] Criar as ferramentas/consultas do módulo financeiro para o bot ler apenas os dados do usuário autenticado.
-* [ ] Definir e testar o *System Prompt* com as regras básicas de comportamento, segurança e limites.
-* [ ] Persistir e recuperar o histórico de conversas em `mensagens_chat`[cite: 3].
+* [x] Escolher e configurar o provedor de IA (Google Gemini via Spring AI, modelo `gemini-3-flash-preview`).
+* [x] Preparar o documento pré-estabelecido do manual do sistema (`manual-sistema.md`) e carregá-lo no contexto do chatbot.
+* [x] Criar as ferramentas/consultas do módulo financeiro para o bot ler apenas os dados do usuário autenticado (`@Tool`).
+* [x] Definir e testar o *System Prompt* com as regras básicas de comportamento, segurança e limites.
+* [x] Persistir e recuperar o histórico de conversas em `mensagens_chat`[cite: 3].
 
 ### 5. Frontend Web e Integração
 * [ ] Construir interface web com navegação lateral, cadastro/login, dashboard, telas de finanças e janela/área do chatbot[cite: 1, 2].
@@ -84,6 +87,8 @@ O modelo relacional conta com quatro tabelas principais[cite: 3]:
 
 ## 🚀 Próximos Passos
 
-1. Finalizar os ajustes do modelo no MySQL e gerar o script de criação das tabelas[cite: 3, 4].
-2. Subir o esqueleto do projeto Spring Boot conectado ao MySQL.
-3. Implementar o CRUD financeiro básico e, em seguida, plugar o Spring AI com os documentos do manual e as consultas aos dados do usuário.
+1. Corrigir o mapeamento das rotas de **categorias** e **lançamentos** para incluir `{userId}` no path (padrão `/api/users/{userId}/...`, como já ocorre no chat), pois hoje esses controllers declaram `@PathVariable Integer userId` sem a variável na URL[cite: 3, 4].
+2. Implementar autenticação e autorização (Spring Security) e o isolamento dos dados por usuário.
+3. Implementar os endpoints de **Dashboard** (estatísticas mensais/anuais) e **Fluxo de Caixa**.
+4. Construir o frontend web e integrá-lo às APIs REST do backend.
+5. Mover a API key do Gemini para variável de ambiente e concluir os testes dos fluxos financeiros e do chatbot.

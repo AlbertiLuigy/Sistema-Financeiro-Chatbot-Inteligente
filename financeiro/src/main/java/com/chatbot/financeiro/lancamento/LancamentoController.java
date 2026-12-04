@@ -21,11 +21,7 @@ public class LancamentoController {
 
     @PostMapping
     public ResponseEntity<?> criar(@PathVariable Integer userId, @RequestBody LancamentoRequest request) {
-        try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(lancamentoService.criar(userId, request));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(lancamentoService.criar(userId, request));
     }
 
     @GetMapping
@@ -34,11 +30,7 @@ public class LancamentoController {
             @RequestParam(required = false) TipoLancamento tipo,
             @RequestParam(required = false) StatusLancamento status
     ) {
-        try {
-            return ResponseEntity.ok(lancamentoService.listarPorUsuario(userId, tipo, status));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        return ResponseEntity.ok(lancamentoService.listarPorUsuario(userId, tipo, status));
     }
 
     @GetMapping("/periodo")
@@ -47,11 +39,7 @@ public class LancamentoController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim
     ) {
-        try {
-            return ResponseEntity.ok(lancamentoService.listarPorPeriodo(userId, inicio, fim));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(lancamentoService.listarPorPeriodo(userId, inicio, fim));
     }
 
     @GetMapping("/resumo")
@@ -60,20 +48,12 @@ public class LancamentoController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim
     ) {
-        try {
-            return ResponseEntity.ok(lancamentoService.calcularResumoPeriodo(userId, inicio, fim));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(lancamentoService.calcularResumoPeriodo(userId, inicio, fim));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<?> buscarPorId(@PathVariable Integer userId, @PathVariable Integer id) {
-        try {
-            return ResponseEntity.ok(lancamentoService.buscarPorId(userId, id));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        return ResponseEntity.ok(lancamentoService.buscarPorId(userId, id));
     }
 
     @PutMapping("/{id}")
@@ -82,20 +62,12 @@ public class LancamentoController {
             @PathVariable Integer id,
             @RequestBody LancamentoRequest request
     ) {
-        try {
-            return ResponseEntity.ok(lancamentoService.atualizar(userId, id, request));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(lancamentoService.atualizar(userId, id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> excluir(@PathVariable Integer userId, @PathVariable Integer id) {
-        try {
-            lancamentoService.excluir(userId, id);
-            return ResponseEntity.noContent().build();
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        lancamentoService.excluir(userId, id);
+        return ResponseEntity.noContent().build();
     }
 }
