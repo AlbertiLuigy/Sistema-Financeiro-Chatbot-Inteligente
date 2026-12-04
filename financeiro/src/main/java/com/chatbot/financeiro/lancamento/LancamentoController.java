@@ -1,13 +1,22 @@
 package com.chatbot.financeiro.lancamento;
 
+import java.time.LocalDate;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.Map;
+import com.chatbot.financeiro.security.UsuarioAutenticado;
 
 @RestController
 @RequestMapping("/api/lancamentos")
@@ -20,54 +29,60 @@ public class LancamentoController {
     }
 
     @PostMapping
-    public ResponseEntity<?> criar(@PathVariable Integer userId, @RequestBody LancamentoRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(lancamentoService.criar(userId, request));
+    public ResponseEntity<?> criar(
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
+            @RequestBody LancamentoRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(lancamentoService.criar(usuario.getId(), request));
     }
 
     @GetMapping
     public ResponseEntity<?> listarPorUsuario(
-            @PathVariable Integer userId,
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
             @RequestParam(required = false) TipoLancamento tipo,
             @RequestParam(required = false) StatusLancamento status
     ) {
-        return ResponseEntity.ok(lancamentoService.listarPorUsuario(userId, tipo, status));
+        return ResponseEntity.ok(lancamentoService.listarPorUsuario(usuario.getId(), tipo, status));
     }
 
     @GetMapping("/periodo")
     public ResponseEntity<?> listarPorPeriodo(
-            @PathVariable Integer userId,
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim
     ) {
-        return ResponseEntity.ok(lancamentoService.listarPorPeriodo(userId, inicio, fim));
+        return ResponseEntity.ok(lancamentoService.listarPorPeriodo(usuario.getId(), inicio, fim));
     }
 
     @GetMapping("/resumo")
     public ResponseEntity<?> resumoPeriodo(
-            @PathVariable Integer userId,
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim
     ) {
-        return ResponseEntity.ok(lancamentoService.calcularResumoPeriodo(userId, inicio, fim));
+        return ResponseEntity.ok(lancamentoService.calcularResumoPeriodo(usuario.getId(), inicio, fim));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> buscarPorId(@PathVariable Integer userId, @PathVariable Integer id) {
-        return ResponseEntity.ok(lancamentoService.buscarPorId(userId, id));
+    public ResponseEntity<?> buscarPorId(
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
+            @PathVariable Integer id) {
+        return ResponseEntity.ok(lancamentoService.buscarPorId(usuario.getId(), id));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<?> atualizar(
-            @PathVariable Integer userId,
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
             @PathVariable Integer id,
             @RequestBody LancamentoRequest request
     ) {
-        return ResponseEntity.ok(lancamentoService.atualizar(userId, id, request));
+        return ResponseEntity.ok(lancamentoService.atualizar(usuario.getId(), id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> excluir(@PathVariable Integer userId, @PathVariable Integer id) {
-        lancamentoService.excluir(userId, id);
+    public ResponseEntity<?> excluir(
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
+            @PathVariable Integer id) {
+        lancamentoService.excluir(usuario.getId(), id);
         return ResponseEntity.noContent().build();
     }
 }

@@ -3,6 +3,7 @@ package com.chatbot.financeiro.user;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.chatbot.financeiro.exception.RecursoNaoEncontradoException;
@@ -11,9 +12,11 @@ import com.chatbot.financeiro.exception.RecursoNaoEncontradoException;
 public class UserService {
     
    private final UserRepository userRepository;
+   private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public UserResponse cadastrar(UserCreateRequest request) {
@@ -39,8 +42,7 @@ public class UserService {
         user.setDocumento(request.documento());
         user.setDataNascimento(request.dataNascimento());
         user.setEmail(request.email());
-        // TODO: codificar palavra-passe com BCrypt quando adicionarmos Spring Security
-        user.setSenhaHash(request.senha());
+        user.setSenhaHash(passwordEncoder.encode(request.senha()));
         user.setRendaOuFaturamento(request.rendaOuFaturamento());
         user.setCep(request.cep());
         user.setAtivo(true);
@@ -128,8 +130,7 @@ public class UserService {
         user.setTipoPessoa(tipoFinal);
 
         if (request.senha() != null && !request.senha().isBlank()) {
-            // TODO: codificar palavra-passe com BCrypt quando adicionarmos Spring Security
-            user.setSenhaHash(request.senha());
+            user.setSenhaHash(passwordEncoder.encode(request.senha()));
         }
 
         if (request.rendaOuFaturamento() != null) {

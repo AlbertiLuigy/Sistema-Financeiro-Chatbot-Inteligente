@@ -6,6 +6,8 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -84,6 +86,18 @@ public class GlobalExceptionHandler {
         log.error("Erro de IA [{}] em {}: {}", ex.getCodigo(), req.getRequestURI(), ex.getDetalhe());
         ErroResponse corpo = ErroResponse.de(ex.getStatus(), ex.getCodigo(), ex.getMensagemAmigavel(), ex.getDetalhe(), req.getRequestURI());
         return ResponseEntity.status(ex.getStatus()).body(corpo);
+    }
+
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ErroResponse> tratarUsuarioInativo(DisabledException ex, HttpServletRequest req) {
+        return responder(HttpStatus.UNAUTHORIZED, "USUARIO_INATIVO",
+                "Este usuário está inativo. Entre em contato com o suporte.", ex, req);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErroResponse> tratarAutenticacao(AuthenticationException ex, HttpServletRequest req) {
+        return responder(HttpStatus.UNAUTHORIZED, "CREDENCIAIS_INVALIDAS",
+                "E-mail ou senha inválidos.", ex, req);
     }
 
     @ExceptionHandler(DataAccessException.class)

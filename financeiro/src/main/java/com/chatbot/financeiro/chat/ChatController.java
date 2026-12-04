@@ -1,9 +1,8 @@
 package com.chatbot.financeiro.chat;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,8 +10,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.chatbot.financeiro.security.UsuarioAutenticado;
+
 @RestController
-@RequestMapping("/api/users/{userId}/chat")
+@RequestMapping("/api/chat")
 public class ChatController {
     
     private final ChatService chatService;
@@ -25,23 +26,23 @@ public class ChatController {
 
     @PostMapping("/mensagens")
     public ResponseEntity<?> enviarMensagem(
-            @PathVariable Integer userId,
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
             @RequestBody ChatRequest request
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(chatService.enviarMensagem(userId, request.sessaoId(), request.conteudo()));
+                .body(chatService.enviarMensagem(usuario.getId(), request.sessaoId(), request.conteudo()));
     }
 
     @GetMapping("/sessao/{sessaoId}")
     public ResponseEntity<?> buscarHistorico(
-            @PathVariable Integer userId,
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
             @PathVariable String sessaoId
     ) {
-        return ResponseEntity.ok(chatService.buscarHistoricoSessao(userId, sessaoId));
+        return ResponseEntity.ok(chatService.buscarHistoricoSessao(usuario.getId(), sessaoId));
     }
 
     @GetMapping
-    public ResponseEntity<?> listarPorUsuario(@PathVariable Integer userId) {
-        return ResponseEntity.ok(chatService.listarPorUsuario(userId));
+    public ResponseEntity<?> listarPorUsuario(@AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return ResponseEntity.ok(chatService.listarPorUsuario(usuario.getId()));
     }
 }

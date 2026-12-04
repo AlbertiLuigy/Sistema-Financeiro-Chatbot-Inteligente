@@ -18,4 +18,27 @@ public interface LancamentoRepository extends JpaRepository<Lancamento, Integer>
             LocalDate inicio,
             LocalDate fim
     );
+
+    // Lançamentos de um período filtrados por status (usado para previsão e resumo realizado)
+    List<Lancamento> findByUserIdAndStatusAndDataVencimentoBetween(
+            Integer userId,
+            StatusLancamento status,
+            LocalDate inicio,
+            LocalDate fim
+    );
+
+    // Lançamentos pagos por data de pagamento (usado no fluxo de caixa diário)
+    List<Lancamento> findByUserIdAndStatusAndDataPagamentoBetween(
+            Integer userId,
+            StatusLancamento status,
+            LocalDate inicio,
+            LocalDate fim
+    );
+
+    // Lançamentos pagos antes de uma data (usado para calcular o saldo inicial do fluxo de caixa)
+    List<Lancamento> findByUserIdAndStatusAndDataPagamentoBefore(
+            Integer userId,
+            StatusLancamento status,
+            LocalDate data
+    );
 }

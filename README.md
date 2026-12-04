@@ -55,15 +55,15 @@ O modelo relacional conta com quatro tabelas principais[cite: 3]:
 * [x] Configurar conexão com o MySQL e variáveis de ambiente (`application.properties`).
 * [x] Implementar entidades JPA, DTOs, repositories, services e controllers.
 * [x] Implementar tratamento de erros centralizado (`@RestControllerAdvice`) com mensagem amigável, código identificador e detalhe técnico para cada erro.
-* [ ] Implementar autenticação e autorização (protegendo rotas e garantindo isolamento dos dados por usuário).
+* [x] Implementar autenticação e autorização com **Spring Security + JWT** (token no header `Authorization: Bearer`), protegendo as rotas e garantindo o isolamento dos dados por usuário (o usuário autenticado é derivado do token via `@AuthenticationPrincipal`, sem `{userId}` na URL).
 
 ### 3. Módulo Financeiro (PF / PJ)
 * [x] Implementar cadastro, consulta e desativação de usuários PF e PJ[cite: 2, 3].
-* [ ] Implementar atualização (edição) dos dados de usuários PF e PJ.
-* [x] Implementar CRUD de categorias de receitas e despesas[cite: 3, 4] *(ajuste de rota `{userId}` pendente — ver Próximos Passos)*.
-* [x] Implementar CRUD de lançamentos financeiros (valores com precisão decimal, vencimento, pagamento, status e recorrência)[cite: 2, 3] *(ajuste de rota `{userId}` pendente — ver Próximos Passos)*.
+* [x] Implementar atualização (edição) dos dados de usuários PF e PJ (`PUT /api/users/me`), com regras específicas para PF/PJ e senha armazenada com BCrypt.
+* [x] Implementar CRUD de categorias de receitas e despesas[cite: 3, 4] *(rotas derivam o usuário do token — `/api/categorias`)*.
+* [x] Implementar CRUD de lançamentos financeiros (valores com precisão decimal, vencimento, pagamento, status e recorrência)[cite: 2, 3] *(rotas derivam o usuário do token — `/api/lancamentos`)*.
 * [x] Implementar o serviço/endpoint de **Resumo do período** (`totalReceitas`, `totalDespesas`, `pendenteDespesas` e `saldoPrevisto`), ignorando lançamentos cancelados[cite: 1, 2].
-* [ ] Implementar endpoints de **Dashboard** (estatísticas mensais e anuais de ganhos/arrecadado vs. gastos/perdido) e **Fluxo de Caixa** (entradas, saídas diárias e previsão de saldo)[cite: 1, 2].
+* [x] Implementar endpoints de **Dashboard** (resumo mensal e anual com ganhos/receitas vs. gastos/despesas, realizados x pendentes e totais por categoria) e **Fluxo de Caixa** (entradas e saídas diárias, saldo acumulado e previsão de saldo)[cite: 1, 2].
 
 ### 4. Módulo do Chatbot (Regras + Manual + Dados do Usuário)
 * [x] Desenhar o fluxo de decisão e separação entre dúvidas do sistema e dados financeiros.
@@ -80,15 +80,14 @@ O modelo relacional conta com quatro tabelas principais[cite: 3]:
 
 ### 6. Qualidade, Testes e Portfólio
 * [ ] Testar fluxos financeiros (PF/PJ, cálculos mensais/anuais, contas pendentes/pagas) e cenários do chatbot (dúvida do manual, consulta financeira, pergunta fora do escopo).
-* [ ] Validar segurança e isolamento entre usuários.
+* [x] Validar segurança e isolamento entre usuários (rotas protegidas retornam `401 NAO_AUTENTICADO` sem token e os dados são acessados a partir do usuário do token).
 * [ ] Documentar instruções de execução local no `README.md` (variáveis de ambiente, banco de dados e comandos para rodar) e adicionar capturas de tela/demonstração para o portfólio.
 
 ---
 
 ## 🚀 Próximos Passos
 
-1. Corrigir o mapeamento das rotas de **categorias** e **lançamentos** para incluir `{userId}` no path (padrão `/api/users/{userId}/...`, como já ocorre no chat), pois hoje esses controllers declaram `@PathVariable Integer userId` sem a variável na URL[cite: 3, 4].
-2. Implementar autenticação e autorização (Spring Security) e o isolamento dos dados por usuário.
-3. Implementar os endpoints de **Dashboard** (estatísticas mensais/anuais) e **Fluxo de Caixa**.
-4. Construir o frontend web e integrá-lo às APIs REST do backend.
-5. Mover a API key do Gemini para variável de ambiente e concluir os testes dos fluxos financeiros e do chatbot.
+1. Construir o frontend web (navegação lateral, cadastro/login, dashboard, telas de finanças e área do chatbot) e integrá-lo às APIs REST.
+2. Mover a API key do Gemini e o segredo JWT para variáveis de ambiente.
+3. Concluir os testes automatizados dos fluxos financeiros (PF/PJ, cálculos mensais/anuais, contas pendentes/pagas) e do chatbot.
+4. Documentar instruções de execução local no `README.md` e adicionar capturas de tela/demonstração para o portfólio.

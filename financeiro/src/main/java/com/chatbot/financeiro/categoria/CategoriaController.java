@@ -2,6 +2,7 @@ package com.chatbot.financeiro.categoria;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.chatbot.financeiro.security.UsuarioAutenticado;
 
 @RestController
 @RequestMapping("/api/categorias")
@@ -23,36 +26,41 @@ public class CategoriaController {
     }
 
     @PostMapping
-    public ResponseEntity<?> criar(@PathVariable Integer userId, @RequestBody CategoriaRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(categoriaService.criar(userId, request));
+    public ResponseEntity<?> criar(
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
+            @RequestBody CategoriaRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(categoriaService.criar(usuario.getId(), request));
     }
 
     @GetMapping
     public ResponseEntity<?> listarPorUsuario(
-            @PathVariable Integer userId,
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
             @RequestParam(required = false) TipoCategoria tipo
     ) {
-        return ResponseEntity.ok(categoriaService.listarPorUsuario(userId, tipo));
+        return ResponseEntity.ok(categoriaService.listarPorUsuario(usuario.getId(), tipo));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> buscarPorId(@PathVariable Integer userId, @PathVariable Integer id) {
-        return ResponseEntity.ok(categoriaService.buscarPorId(userId, id));
+    public ResponseEntity<?> buscarPorId(
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
+            @PathVariable Integer id) {
+        return ResponseEntity.ok(categoriaService.buscarPorId(usuario.getId(), id));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<?> atualizar(
-            @PathVariable Integer userId,
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
             @PathVariable Integer id,
             @RequestBody CategoriaRequest request
     ) {
-        return ResponseEntity.ok(categoriaService.atualizar(userId, id, request));
+        return ResponseEntity.ok(categoriaService.atualizar(usuario.getId(), id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> excluir(@PathVariable Integer userId, @PathVariable Integer id) {
-        categoriaService.excluir(userId, id);
+    public ResponseEntity<?> excluir(
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
+            @PathVariable Integer id) {
+        categoriaService.excluir(usuario.getId(), id);
         return ResponseEntity.noContent().build();
     }
-    
 }
