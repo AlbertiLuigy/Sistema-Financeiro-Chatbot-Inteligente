@@ -1,5 +1,6 @@
 package com.chatbot.financeiro.user;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -68,5 +69,85 @@ public class UserService {
         User user = buscarEntidadePorId(id);
         user.setAtivo(false);
         userRepository.save(user);
+    }
+
+    public UserResponse atualizar(Integer id, UserUpdateRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Os dados para atualização são obrigatórios.");
+        }
+
+        User user = buscarEntidadePorId(id);
+
+        TipoPessoa tipoFinal = request.tipoPessoa() != null ? request.tipoPessoa() : user.getTipoPessoa();
+        if (tipoFinal == null) {
+            throw new IllegalArgumentException("O tipo de pessoa (PF ou PJ) é obrigatório.");
+        }
+
+        if (request.nomeOuRazao() != null) {
+            if (request.nomeOuRazao().isBlank()) {
+                throw new IllegalArgumentException("O nome ou razão social não pode ficar em branco.");
+            }
+            user.setNomeOuRazao(request.nomeOuRazao().trim());
+        }
+
+        if (request.email() != null) {
+            String novoEmail = request.email().trim();
+            if (novoEmail.isBlank()) {
+                throw new IllegalArgumentException("O e-mail não pode ficar em branco.");
+            }
+            if (!novoEmail.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmail(novoEmail)) {
+                throw new IllegalArgumentException("E-mail já cadastrado.");
+            }
+            user.setEmail(novoEmail);
+        }
+
+        if (request.documento() != null) {
+            String novoDocumento = request.documento().trim();
+            if (novoDocumento.isBlank()) {
+                throw new IllegalArgumentException("O documento (CPF/CNPJ) não pode ficar em branco.");
+            }
+            if (!novoDocumento.equals(user.getDocumento()) && userRepository.existsByDocumento(novoDocumento)) {
+                throw new IllegalArgumentException("Documento (CPF/CNPJ) já cadastrado.");
+            }
+            user.setDocumento(novoDocumento);
+        }
+
+        // Regras específicas de PF e PJ
+        if (tipoFinal == TipoPessoa.PF) {
+            LocalDate nascimentoFinal = request.dataNascimento() != null
+                    ? request.dataNascimento()
+                    : user.getDataNascimento();
+            if (nascimentoFinal == null) {
+                throw new IllegalArgumentException("A data de nascimento é obrigatória para Pessoa Física (PF).");
+            }
+            user.setDataNascimento(nascimentoFinal);
+        } else {
+            // Para PJ, limpa data de nascimento se houver conversão de PF -> PJ ou se não se aplicar
+            user.setDataNascimento(null);
+        }
+        user.setTipoPessoa(tipoFinal);
+
+        if (request.senha() != null && !request.senha().isBlank()) {
+            // TODO: codificar palavra-passe com BCrypt quando adicionarmos Spring Security
+            user.setSenhaHash(request.senha());
+        }
+
+        if (request.rendaOuFaturamento() != null) {
+            if (request.rendaOuFaturamento().signum() < 0) {
+                throw new IllegalArgumentException("A renda ou faturamento não pode ser negativa.");
+            }
+            user.setRendaOuFaturamento(request.rendaOuFaturamento());
+        }
+
+        if (request.cep() != null) {
+            user.setCep(request.cep().isBlank() ? null : request.cep().trim());
+        }
+
+        if (request.ativo() != null) {
+            user.setAtivo(request.ativo());
+        }
+
+        User salvo = userRepository.save(user);
+        return UserResponse.fromEntity(salvo);
     }
 }
