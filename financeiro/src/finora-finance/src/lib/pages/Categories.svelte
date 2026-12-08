@@ -1,0 +1,16 @@
+<script lang="ts">
+  import { ArrowDownLeft, ArrowUpRight, Edit2, Plus, Search, Tag } from '@lucide/svelte';
+  import type { Category } from '../types';
+  let { categories, loading, onAdd, onEdit }: {categories: Category[]; loading: boolean; onAdd: () => void; onEdit: (item: Category) => void} = $props();
+  let filter = $state('TODOS'); let search = $state('');
+  let filtered = $derived(categories.filter(c => (filter === 'TODOS' || c.tipo === filter) && c.nome.toLowerCase().includes(search.toLowerCase())));
+</script>
+<section class="content-page">
+  <div class="page-heading-row"><div><p class="eyebrow">CATEGORIAS</p><h1>Suas categorias</h1><p class="page-subtitle">Organize seus lançamentos por tipo de movimentação.</p></div><button class="button button-primary" onclick={onAdd}><Plus size={17}/> Nova categoria</button></div>
+  <div class="category-totals"><div class="category-total"><span class="category-total-icon total-income"><ArrowDownLeft size={17}/></span><div><span>Categorias de receita</span><strong>{categories.filter(c => c.tipo === 'RECEITA').length}</strong></div></div><div class="category-total"><span class="category-total-icon total-expense"><ArrowUpRight size={17}/></span><div><span>Categorias de despesa</span><strong>{categories.filter(c => c.tipo === 'DESPESA').length}</strong></div></div></div>
+  <article class="panel categories-panel"><div class="category-toolbar"><div class="search-field"><Search size={16}/><input aria-label="Buscar categoria" bind:value={search} placeholder="Buscar categoria..."/></div><div class="tabs category-tabs"><button class:active={filter === 'TODOS'} onclick={() => filter = 'TODOS'}>Todas</button><button class:active={filter === 'RECEITA'} onclick={() => filter = 'RECEITA'}>Receitas</button><button class:active={filter === 'DESPESA'} onclick={() => filter = 'DESPESA'}>Despesas</button></div></div>
+    {#if loading}<div class="list-skeleton">{#each [1,2,3] as row}<div class="skeleton-row"><i></i><span></span><span></span></div>{/each}</div>
+    {:else if filtered.length}<div class="category-list">{#each filtered as category}<div class="category-row"><span class:total-income={category.tipo === 'RECEITA'} class:total-expense={category.tipo === 'DESPESA'} class="category-row-icon"><Tag size={17}/></span><div class="category-row-name"><strong>{category.nome}</strong><span>{category.tipo === 'RECEITA' ? 'Categoria de receita' : 'Categoria de despesa'}</span></div><span class:kind-income={category.tipo === 'RECEITA'} class:kind-expense={category.tipo === 'DESPESA'} class="kind-label">{category.tipo === 'RECEITA' ? 'Receita' : 'Despesa'}</span><button class="icon-button" aria-label={`Editar ${category.nome}`} onclick={() => onEdit(category)}><Edit2 size={15}/></button></div>{/each}</div>
+    {:else}<div class="page-empty"><span class="empty-illustration"><Tag size={22}/></span><strong>{search ? 'Nenhuma categoria encontrada' : 'Nenhuma categoria cadastrada'}</strong><span>{search ? 'Experimente buscar por outro termo.' : 'Crie categorias para manter suas finanças organizadas.'}</span><button class="button button-outline" onclick={onAdd}><Plus size={15}/> Nova categoria</button></div>{/if}
+  </article>
+</section>
